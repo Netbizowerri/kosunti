@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-paper: #FBF9F5;
+  --color-paper-warm: #F3EFE8;
+  --color-paper-deep: #EAE4D9;
+  --color-ink: #171917;
+  --color-ink-muted: #4A4E4A;
+  --color-ink-subtle: #6D716C;
+  --color-hairline: #E2DDD3;
+  --color-forest: #14532D;
+  --color-forest-dark: #0F3F22;
+  --color-forest-tint: #EDF4EF;
+  --color-bronze: #8A5A1A;
+  --color-bronze-tint: #F7F1E7;
+}
+
+:root {
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    scroll-behavior: auto;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-dropcap::first-letter {
+  font-family: var(--font-serif);
+  font-size: 3.25rem;
+  line-height: 0.85;
+  font-weight: 600;
+  float: left;
+  margin-right: 0.65rem;
+  margin-top: 0.25rem;
+  color: var(--color-forest);
+}
+
+/* ============================================================================
+   Subtle Institutional & Heritage Surface Patterns (White / Alabaster / Stone)
+   ============================================================================ */
+
+/* 1. Archival Architectural Drafting Grid with delicate intersection ticks */
+.bg-pattern-archival-grid {
+  background-color: #FBF9F5;
+  background-image: url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2314532D' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M0 47.5H48M47.5 0V48'/%3E%3C/g%3E%3Cpath d='M47.5 44.5V48M44.5 47.5H48' stroke='%2314532D' stroke-opacity='0.14' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 48px 48px;
+}
+
+/* 2. Adire-Inspired Subtle Diamond & Dot Weave for warm alabaster/stone bands */
+.bg-pattern-woven-dots {
+  background-color: #F5F1E9;
+  background-image: url("data:image/svg+xml,%3Csvg width='36' height='36' viewBox='0 0 36 36' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cpath d='M18 3L33 18L18 33L3 18Z' stroke='%238A5A1A' stroke-opacity='0.075' stroke-width='0.9'/%3E%3Ccircle cx='18' cy='18' r='1.3' fill='%2314532D' fill-opacity='0.11'/%3E%3Ccircle cx='0' cy='0' r='1.1' fill='%238A5A1A' fill-opacity='0.09'/%3E%3Ccircle cx='36' cy='0' r='1.1' fill='%238A5A1A' fill-opacity='0.09'/%3E%3Ccircle cx='0' cy='36' r='1.1' fill='%238A5A1A' fill-opacity='0.09'/%3E%3Ccircle cx='36' cy='36' r='1.1' fill='%238A5A1A' fill-opacity='0.09'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 36px 36px;
+}
+
+/* 3. Delicate Botanical / Water Contour Arcs for crisp white editorial sections */
+.bg-pattern-contour {
+  background-color: #FBF9F5;
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2314532D' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M0 40C20 28 60 52 80 40'/%3E%3Cpath d='M0 20C20 8 60 32 80 20' stroke-opacity='0.035'/%3E%3Cpath d='M0 60C20 48 60 72 80 60' stroke-opacity='0.035'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+/* 4. Fine Linen Dot Matrix for crisp white card/form backdrops */
+.bg-pattern-paper-dots {
+  background-color: #FBF9F5;
+  background-image: radial-gradient(rgba(20, 83, 45, 0.085) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* 5. Whisper-Faint Ivory Lattice for Forest Ink CTA bands */
+.bg-pattern-forest-weave {
+  background-color: #14532D;
+  background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23FBF9F5' stroke-opacity='0.065' stroke-width='1'%3E%3Cpath d='M20 0L40 20L20 40L0 20Z'/%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23C9B38A' fill-opacity='0.14' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 40px 40px;
+}
+
+/* ============================================================================
+   Emil Kowalski Craft: Tactile Micro-Interactions & GPU-Composited Hovers
+   ============================================================================ */
+
+.interactive-card {
+  transition:
+    transform 240ms var(--ease-out-quint),
+    border-color 200ms var(--ease-out-quint),
+    box-shadow 260ms var(--ease-out-quint),
+    background-color 200ms var(--ease-out-quint);
+  will-change: transform;
+}
+
+.interactive-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(20, 83, 45, 0.36);
+  box-shadow:
+    0 12px 28px -12px rgba(23, 25, 23, 0.1),
+    0 4px 10px -6px rgba(20, 83, 45, 0.08);
+}
+
+.interactive-row {
+  transition:
+    transform 220ms var(--ease-out-quint),
+    background-color 180ms var(--ease-out-quint),
+    border-color 180ms var(--ease-out-quint);
+}
+
+.interactive-row:hover {
+  background-color: rgba(255, 255, 255, 0.65);
+}
+
+.interactive-btn {
+  transition:
+    transform 180ms var(--ease-out-quint),
+    background-color 180ms var(--ease-out-quint),
+    border-color 180ms var(--ease-out-quint),
+    box-shadow 200ms var(--ease-out-quint),
+    color 180ms var(--ease-out-quint);
+  will-change: transform;
+}
+
+.interactive-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -8px rgba(20, 83, 45, 0.35);
+}
+
+.interactive-btn:active {
+  transform: translateY(0) scale(0.975);
+  box-shadow: none;
+}
+
+.interactive-btn-ghost {
+  transition:
+    transform 180ms var(--ease-out-quint),
+    background-color 180ms var(--ease-out-quint),
+    border-color 180ms var(--ease-out-quint),
+    color 180ms var(--ease-out-quint);
+}
+
+.interactive-btn-ghost:hover {
+  transform: translateY(-1px);
+}
+
+.interactive-btn-ghost:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Smooth animated underline draw for editorial navigation & inline links */
+.interactive-link {
+  position: relative;
+}
+
+.interactive-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 240ms var(--ease-out-quint);
+}
+
+.interactive-link:hover::after,
+.interactive-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .interactive-card:hover,
+  .interactive-btn:hover,
+  .interactive-btn:active,
+  .interactive-btn-ghost:hover,
+  .interactive-btn-ghost:active {
+    transform: none !important;
+  }
+}

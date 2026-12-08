@@ -23,6 +23,8 @@ export default function Footer() {
                 alt="Koseunti Impact Foundation"
                 width={200}
                 height={50}
+                loading="lazy"
+                decoding="async"
                 className="h-auto w-[180px] object-contain sm:h-[50px] sm:w-[200px]"
               />
             </Link>
@@ -35,6 +37,27 @@ export default function Footer() {
               service, social development, and sustainable community
               transformation across Lagos and Ogun States.
             </p>
+            <nav aria-label="Follow us" className="mt-6 border-t border-white/10 pt-4">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#FBF9F5]">
+                Follow Us
+              </h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {FOUNDATION_CONTACT.social.map((profile) => (
+                  <li key={profile.id}>
+                    <a
+                      href={profile.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${profile.label}: ${profile.handle} (opens in a new tab)`}
+                      className="interactive-link inline-flex min-h-[40px] items-center rounded-sm border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-[#B6B9B4] transition-colors hover:border-white/25 hover:text-[#FBF9F5]"
+                    >
+                      {profile.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
             <div className="mt-6 space-y-1 border-t border-white/10 pt-4 text-xs text-[#9EA29C]">
               <p>Founder/President: {FOUNDATION_CONTACT.founderName}</p>
               <p className="break-all">Email: {FOUNDATION_CONTACT.email}</p>

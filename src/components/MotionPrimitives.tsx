@@ -1,5 +1,5 @@
-import { ReactNode, useEffect, useState } from 'react';
-import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUp } from 'lucide-react';
 
 export const EASE_OUT_QUINT = [0.23, 1, 0.32, 1] as const;
@@ -100,38 +100,82 @@ export function StaggerItem({
   );
 }
 
+/**
+ * Reading-progress hairline. Driven natively by `animation-timeline: scroll()`
+ * in supporting browsers (see index.css); the listener below only runs where
+ * scroll-driven animations are unsupported and the user has no reduced-motion
+ * preference. Decorative, so it is hidden from assistive technology.
+ */
 export function ScrollProgressBar() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 32,
-    restDelta: 0.001,
-  });
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (CSS.supports('animation-timeline', 'scroll()')) return;
+    if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+
+    const el = ref.current;
+    if (!el) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+      el.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
 
   return (
-    <motion.div
+    <div
+      ref={ref}
       aria-hidden="true"
-      style={{ scaleX }}
-      className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[#14532D]"
+      className="scroll-progress-bar pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] origin-left scale-x-0 bg-[#14532D]"
     />
   );
 }
 
+/**
+ * Appears once the page header has scrolled out of view. Uses an
+ * IntersectionObserver rather than a scroll listener so it never re-renders on
+ * every scroll frame.
+ */
 export function BackToTopButton({
   onScrollTop,
+  sentinelId,
 }: {
   onScrollTop: () => void;
+  /** id of the element whose exit from the viewport reveals the button. */
+  sentinelId?: string;
 }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    function handleScroll() {
+    const target = sentinelId ? document.getElementById(sentinelId) : null;
+    if (!target) {
       setVisible(window.scrollY > 520);
+      return;
     }
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry ? !entry.isIntersecting : false),
+      { rootMargin: '-520px 0px 0px 0px' },
+    );
+    observer.observe(target);
+
+    return () => observer.disconnect();
+  }, [sentinelId]);
 
   return (
     <AnimatePresence>
@@ -152,3 +196,4 @@ export function BackToTopButton({
     </AnimatePresence>
   );
 }
+

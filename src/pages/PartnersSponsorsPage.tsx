@@ -1,7 +1,8 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ExternalLink } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ExternalLink } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
+import { focusFirstInvalid } from '../utils/formValidation';
 import {
   FLUTTERWAVE_DONATION_URL,
   FOUNDATION_CONTACT,
@@ -29,28 +30,22 @@ export default function PartnersSponsorsPage() {
     programmeInterest: 'All Foundation Programmes',
     proposalSummary: '',
   });
-  const [errorMessage, setErrorMessage] = useState('');
+  const formRef = useRef<HTMLFormElement>(null);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
-  function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (
-      !form.organizationName.trim() ||
-      !form.contactName.trim() ||
-      !form.email.trim()
-    ) {
-      setErrorMessage(
-        'Please enter your organisation name, contact person, and email address.'
-      );
+
+    const formEl = formRef.current;
+    if (!formEl) return;
+
+    // Native constraint validation reports the error; move focus to the first
+    // invalid control so its message is announced.
+    if (!formEl.checkValidity()) {
+      focusFirstInvalid(formEl);
       return;
     }
-    if (!form.proposalSummary.trim() || form.proposalSummary.trim().length < 15) {
-      setErrorMessage(
-        'Please provide a brief overview of how you would like to collaborate.'
-      );
-      return;
-    }
-    setErrorMessage('');
+
     const refNumber = `KIF-PART-${Math.floor(100000 + Math.random() * 900000)}`;
     setSubmittedRef(refNumber);
   }
@@ -295,18 +290,24 @@ export default function PartnersSponsorsPage() {
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                  <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <div>
                         <label
                           htmlFor="partner-org"
                           className="block text-xs font-semibold text-[#171917]"
                         >
-                          Organisation / Institution Name *
+                          Organisation / Institution Name{" "}
+                          <span aria-hidden="true">*</span>
                         </label>
                         <input
                           id="partner-org"
+                          data-error="partner-org-error"
+                          aria-invalid="false"
+                          aria-describedby="partner-org-error"
+                          name="organisationName"
                           type="text"
+                          autoComplete="organization"
                           required
                           value={form.organizationName}
                           onChange={(e) =>
@@ -318,6 +319,13 @@ export default function PartnersSponsorsPage() {
                           placeholder="Company, foundation, or agency"
                           className="mt-1.5 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                         />
+                        <p id="partner-org-error" className="field-error">
+                          <AlertCircle
+                            className="mr-1 inline h-3.5 w-3.5 align-text-bottom"
+                            aria-hidden="true"
+                          />
+                          Please enter your organisation or institution name.
+                        </p>
                       </div>
 
                       <div>
@@ -325,11 +333,17 @@ export default function PartnersSponsorsPage() {
                           htmlFor="partner-contact"
                           className="block text-xs font-semibold text-[#171917]"
                         >
-                          Contact Person *
+                          Contact Person{" "}
+                          <span aria-hidden="true">*</span>
                         </label>
                         <input
                           id="partner-contact"
+                          data-error="partner-contact-error"
+                          aria-invalid="false"
+                          aria-describedby="partner-contact-error"
+                          name="contactName"
                           type="text"
+                          autoComplete="name"
                           required
                           value={form.contactName}
                           onChange={(e) =>
@@ -338,6 +352,13 @@ export default function PartnersSponsorsPage() {
                           placeholder="Full name"
                           className="mt-1.5 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                         />
+                        <p id="partner-contact-error" className="field-error">
+                          <AlertCircle
+                            className="mr-1 inline h-3.5 w-3.5 align-text-bottom"
+                            aria-hidden="true"
+                          />
+                          Please enter a contact person.
+                        </p>
                       </div>
                     </div>
 
@@ -347,11 +368,17 @@ export default function PartnersSponsorsPage() {
                           htmlFor="partner-email"
                           className="block text-xs font-semibold text-[#171917]"
                         >
-                          Email Address *
+                          Email Address{" "}
+                          <span aria-hidden="true">*</span>
                         </label>
                         <input
                           id="partner-email"
+                          data-error="partner-email-error"
+                          aria-invalid="false"
+                          aria-describedby="partner-email-error"
+                          name="email"
                           type="email"
+                          autoComplete="email"
                           required
                           value={form.email}
                           onChange={(e) =>
@@ -360,6 +387,13 @@ export default function PartnersSponsorsPage() {
                           placeholder="name@organisation.org"
                           className="mt-1.5 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                         />
+                        <p id="partner-email-error" className="field-error">
+                          <AlertCircle
+                            className="mr-1 inline h-3.5 w-3.5 align-text-bottom"
+                            aria-hidden="true"
+                          />
+                          Please enter an email address.
+                        </p>
                       </div>
 
                       <div>
@@ -371,7 +405,9 @@ export default function PartnersSponsorsPage() {
                         </label>
                         <input
                           id="partner-phone"
+                          name="phone"
                           type="tel"
+                          autoComplete="tel"
                           value={form.phone}
                           onChange={(e) =>
                             setForm({ ...form, phone: e.target.value })
@@ -392,6 +428,7 @@ export default function PartnersSponsorsPage() {
                         </label>
                         <select
                           id="partner-type"
+                          name="partnerType"
                           value={form.partnerType}
                           onChange={(e) =>
                             setForm({ ...form, partnerType: e.target.value })
@@ -416,6 +453,7 @@ export default function PartnersSponsorsPage() {
                         </label>
                         <select
                           id="partner-programme"
+                          name="programmeInterest"
                           value={form.programmeInterest}
                           onChange={(e) =>
                             setForm({
@@ -440,12 +478,18 @@ export default function PartnersSponsorsPage() {
                         htmlFor="partner-summary"
                         className="block text-xs font-semibold text-[#171917]"
                       >
-                        Collaboration Overview *
+                        Collaboration Overview{" "}
+                          <span aria-hidden="true">*</span>
                       </label>
                       <textarea
                         id="partner-summary"
+                        data-error="partner-summary-error"
+                        aria-invalid="false"
+                        aria-describedby="partner-summary-error"
+                        name="proposalSummary"
                         rows={4}
                         required
+                        minLength={15}
                         value={form.proposalSummary}
                         onChange={(e) =>
                           setForm({ ...form, proposalSummary: e.target.value })
@@ -453,16 +497,14 @@ export default function PartnersSponsorsPage() {
                         placeholder="Describe your partnership, sponsorship, or grant collaboration goals..."
                         className="mt-1.5 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                       />
+                        <p id="partner-summary-error" className="field-error">
+                          <AlertCircle
+                            className="mr-1 inline h-3.5 w-3.5 align-text-bottom"
+                            aria-hidden="true"
+                          />
+                          Please describe how you would like to collaborate (at least 15 characters).
+                        </p>
                     </div>
-
-                    {errorMessage && (
-                      <p
-                        role="alert"
-                        className="rounded-sm border border-[#9A3412]/30 bg-[#FEF2F2] px-4 py-2.5 text-xs font-medium text-[#9A3412]"
-                      >
-                        {errorMessage}
-                      </p>
-                    )}
 
                     <button
                       type="submit"

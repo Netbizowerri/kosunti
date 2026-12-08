@@ -3,22 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Koseunti Impact Foundation — Giving Hope, Creating Impact, Transforming Lives</title>
+    <!-- seo:start -->
+    <!--
+      Fallback head for the SPA shell. `scripts/prerender.mjs` replaces
+      everything between the seo markers with per-route values at build time;
+      this block only serves the dev server. Do not remove the markers.
+    -->
+    <title>Humanitarian &amp; Community Development Foundation in Nigeria | Koseunti Impact Foundation</title>
     <meta
       name="description"
-      content="Koseunti Impact Foundation is a humanitarian and community development organisation serving vulnerable individuals, families, and underserved communities across Lagos and Ogun States, Nigeria."
+      content="Koseunti Impact Foundation is a Nigerian humanitarian nonprofit serving vulnerable individuals and communities across Lagos and Ogun States through education, healthcare and relief work."
     />
-    <meta property="og:title" content="Koseunti Impact Foundation — Giving Hope, Creating Impact, Transforming Lives" />
-    <meta
-      property="og:description"
-      content="Established from Olajide Oshodi World Outreach (2013) and formally incorporated in Nigeria in 2025, advancing education, healthcare, empowerment, humanitarian relief, prison care, and community development."
+    <!-- Document-level baseline so cross-origin subresources strip path/query on outbound requests -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#FBF9F5" />
+    <meta name="color-scheme" content="light" />
+    <!-- seo:end -->
+
+    <!--
+      Favicons live outside the seo markers on purpose: `scripts/prerender.mjs`
+      replaces the marked region wholesale, so anything inside it would be
+      dropped from every prerendered route.
+    -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="60x60" href="/favicon.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/favicon-180.png"
     />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap"
       rel="stylesheet"
     />
   </head>

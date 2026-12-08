@@ -1,9 +1,10 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Check, CheckCircle2, Copy, ExternalLink } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, Copy, ExternalLink } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import { SPRING_SNAPPY } from '../components/MotionPrimitives';
+import { focusFirstInvalid } from '../utils/formValidation';
 import {
   FLUTTERWAVE_DONATION_URL,
   FOUNDATION_CONTACT,
@@ -120,7 +121,7 @@ export default function DonatePage() {
   const [programmeToSupport, setProgrammeToSupport] =
     useState<string>(initialProgramme);
   const [message, setMessage] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
+  const formRef = useRef<HTMLFormElement>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [pledgeConfirmation, setPledgeConfirmation] = useState<{
     reference: string;
@@ -164,30 +165,15 @@ export default function DonatePage() {
     ? selectedProgrammeObj.title
     : 'Where Most Needed (General Humanitarian Support)';
 
-  function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!fullName.trim()) {
-      setErrorMsg("Please enter the donor's full name.");
-      return;
-    }
-    if (!email.trim()) {
-      setErrorMsg('Please enter your email address.');
-      return;
-    }
-    if (!phone.trim()) {
-      setErrorMsg('Please enter your phone number.');
-      return;
-    }
-    if (!country.trim()) {
-      setErrorMsg('Please enter your country.');
-      return;
-    }
-    if (!numericAmount || numericAmount <= 0) {
-      setErrorMsg('Please enter a valid donation amount.');
+
+    const formEl = formRef.current;
+    if (formEl && !formEl.checkValidity()) {
+      focusFirstInvalid(formEl);
       return;
     }
 
-    setErrorMsg('');
     const ref = `KIF-DON-${Math.floor(100000 + Math.random() * 900000)}`;
     setPledgeConfirmation({
       reference: ref,
@@ -362,7 +348,7 @@ export default function DonatePage() {
                     </p>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                  <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
                     <div>
                       <p className="text-xs font-medium tracking-wider text-[#14532D]">
                         Donation Form
@@ -380,12 +366,12 @@ export default function DonatePage() {
                     {/* Currency & Amount Selection */}
                     <div className="space-y-4 border-y border-[#E2DDD3] py-5">
                       <div>
-                        <label className="block text-xs font-semibold text-[#171917]">
-                          Currency *
-                        </label>
+                        <p id="donate-currency-label" className="block text-xs font-semibold text-[#171917]">
+                          Currency <span aria-hidden="true">*</span>
+                        </p>
                         <div
-                          role="group"
-                          aria-label="Currency selector"
+                          role="radiogroup"
+                          aria-labelledby="donate-currency-label"
                           className="mt-2 grid grid-cols-2 gap-1 rounded-sm border border-[#E2DDD3] bg-[#F3EFE8] p-1 sm:inline-grid sm:grid-cols-4"
                         >
                           {(Object.keys(CURRENCY_CONFIG) as CurrencyCode[]).map(
@@ -395,8 +381,10 @@ export default function DonatePage() {
                                 <button
                                   key={code}
                                   type="button"
+                                  role="radio"
+                                  aria-checked={isActive}
                                   onClick={() => handleCurrencyChange(code)}
-                                  className={`relative min-h-[38px] rounded-sm px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
+                                  className={`relative min-h-[44px] rounded-sm px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
                                     isActive
                                       ? 'text-[#14532D]'
                                       : 'text-[#4A4E4A] hover:text-[#171917]'
@@ -449,13 +437,28 @@ export default function DonatePage() {
                             </span>
                             <input
                               id="donation-amount"
+                              name="amount"
                               type="text"
                               inputMode="numeric"
+                              autoComplete="off"
+                              required
+                              // Accepts the comma-grouped form the preset buttons
+                              // display ("25,000") as well as plain digits.
+                              pattern="[0-9][0-9,]*"
+                              data-error="donation-amount-error"
+                              aria-invalid="false"
                               value={amountInput}
                               onChange={(e) => setAmountInput(e.target.value)}
                               placeholder="Amount"
-                              className="h-full min-h-[42px] w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] py-2 pl-7 pr-3 font-mono text-sm text-[#171917]"
+                              className="h-full min-h-[48px] w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] py-2 pl-7 pr-3 font-mono text-sm text-[#171917]"
                             />
+                            <p id="donation-amount-error" className="field-error">
+                              <AlertCircle
+                                className="mr-1 inline h-3.5 w-3.5 align-text-bottom"
+                                aria-hidden="true"
+                              />
+                              Please enter a valid donation amount.
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -467,13 +470,15 @@ export default function DonatePage() {
                         htmlFor="donate-programme"
                         className="block text-xs font-semibold text-[#171917]"
                       >
-                        Programme to Support *
+                        Programme to Support <span aria-hidden="true">*</span>
                       </label>
                       <select
                         id="donate-programme"
+                        name="programme"
+                        required
                         value={programmeToSupport}
                         onChange={(e) => setProgrammeToSupport(e.target.value)}
-                        className="mt-1.5 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
+                        className="mt-1.5 min-h-[48px] w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                       >
                         <option value="general">
                           Where Most Needed (General Humanitarian Support)
@@ -493,10 +498,15 @@ export default function DonatePage() {
                           htmlFor="donor-fullname"
                           className="block text-xs font-semibold text-[#171917]"
                         >
-                          Donor&apos;s Full Name *
+                          Donor&apos;s Full Name <span aria-hidden="true">*</span>
                         </label>
                         <input
                           id="donor-fullname"
+                          name="donorName"
+                          autoComplete="name"
+                          maxLength={100}
+                          data-error="donor-fullname-error"
+                          aria-invalid="false"
                           type="text"
                           required
                           value={fullName}
@@ -504,6 +514,10 @@ export default function DonatePage() {
                           placeholder="Your full name"
                           className="mt-1 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                         />
+                        <p id="donor-fullname-error" className="field-error">
+                          <AlertCircle className="mr-1 inline h-3.5 w-3.5 align-text-bottom" aria-hidden="true" />
+                          Please enter the donor&apos;s full name.
+                        </p>
                       </div>
 
                       <div>
@@ -515,6 +529,8 @@ export default function DonatePage() {
                         </label>
                         <input
                           id="donor-org"
+                          name="organisation"
+                          autoComplete="organization"
                           type="text"
                           value={organisationName}
                           onChange={(e) => setOrganisationName(e.target.value)}
@@ -530,10 +546,17 @@ export default function DonatePage() {
                           htmlFor="donor-email"
                           className="block text-xs font-semibold text-[#171917]"
                         >
-                          Email Address *
+                          Email Address <span aria-hidden="true">*</span>
                         </label>
                         <input
                           id="donor-email"
+                          name="email"
+                          autoComplete="email"
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          data-error="donor-email-error"
+                          aria-invalid="false"
                           type="email"
                           required
                           value={email}
@@ -541,6 +564,10 @@ export default function DonatePage() {
                           placeholder="you@example.com"
                           className="mt-1 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                         />
+                        <p id="donor-email-error" className="field-error">
+                          <AlertCircle className="mr-1 inline h-3.5 w-3.5 align-text-bottom" aria-hidden="true" />
+                          Please enter a valid email address.
+                        </p>
                       </div>
 
                       <div>
@@ -548,10 +575,14 @@ export default function DonatePage() {
                           htmlFor="donor-phone"
                           className="block text-xs font-semibold text-[#171917]"
                         >
-                          Phone Number *
+                          Phone Number <span aria-hidden="true">*</span>
                         </label>
                         <input
                           id="donor-phone"
+                          name="phone"
+                          autoComplete="tel"
+                          data-error="donor-phone-error"
+                          aria-invalid="false"
                           type="tel"
                           required
                           value={phone}
@@ -559,6 +590,10 @@ export default function DonatePage() {
                           placeholder="+234 ..."
                           className="mt-1 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                         />
+                        <p id="donor-phone-error" className="field-error">
+                          <AlertCircle className="mr-1 inline h-3.5 w-3.5 align-text-bottom" aria-hidden="true" />
+                          Please enter your phone number.
+                        </p>
                       </div>
                     </div>
 
@@ -567,10 +602,14 @@ export default function DonatePage() {
                         htmlFor="donor-country"
                         className="block text-xs font-semibold text-[#171917]"
                       >
-                        Country *
+                        Country <span aria-hidden="true">*</span>
                       </label>
                       <input
                         id="donor-country"
+                        name="country"
+                        autoComplete="country-name"
+                        data-error="donor-country-error"
+                        aria-invalid="false"
                         type="text"
                         required
                         value={country}
@@ -578,6 +617,10 @@ export default function DonatePage() {
                         placeholder="e.g. Nigeria, United Kingdom, United States"
                         className="mt-1 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                       />
+                      <p id="donor-country-error" className="field-error">
+                        <AlertCircle className="mr-1 inline h-3.5 w-3.5 align-text-bottom" aria-hidden="true" />
+                        Please enter your country.
+                      </p>
                     </div>
 
                     <div>
@@ -589,6 +632,7 @@ export default function DonatePage() {
                       </label>
                       <textarea
                         id="donor-message"
+                        name="message"
                         rows={3}
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
@@ -596,15 +640,6 @@ export default function DonatePage() {
                         className="mt-1 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                       />
                     </div>
-
-                    {errorMsg && (
-                      <p
-                        role="alert"
-                        className="rounded-sm border border-[#9A3412]/30 bg-[#FEF2F2] px-4 py-2.5 text-xs font-medium text-[#9A3412]"
-                      >
-                        {errorMsg}
-                      </p>
-                    )}
 
                     <button
                       type="submit"

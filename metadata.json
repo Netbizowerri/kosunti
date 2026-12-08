@@ -1,6 +1,5 @@
 {
   "name": "Koseunti Impact Foundation",
   "description": "Koseunti Impact Foundation is a humanitarian and community development organisation serving vulnerable individuals, families, and communities across Lagos and Ogun States, Nigeria. Giving Hope • Creating Impact • Transforming Lives.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": []
 }

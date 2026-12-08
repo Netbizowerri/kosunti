@@ -9,8 +9,12 @@ interface MediaFrameProps {
   plateNumber?: string;
   plateTitle?: string;
   plateSubtitle?: string;
+  /** Marks the LCP candidate for this page. Applies `fetchpriority="high"`. */
   priority?: boolean;
   uncropped?: boolean;
+  /** Intrinsic pixel size, used to reserve space and prevent layout shift. */
+  width?: number;
+  height?: number;
 }
 
 export default function MediaFrame({
@@ -24,6 +28,8 @@ export default function MediaFrame({
   plateSubtitle = 'Lagos & Ogun States, Nigeria',
   priority = false,
   uncropped = false,
+  width,
+  height,
 }: MediaFrameProps) {
   const [hasError, setHasError] = useState(false);
   const showFallback = !src || hasError;
@@ -40,17 +46,23 @@ export default function MediaFrame({
             src={src}
             alt={alt}
             referrerPolicy="no-referrer"
+            // Never lazy-load the LCP image; below-the-fold images use lazy alone
+            // at normal priority.
             loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : undefined}
+            decoding="async"
+            width={width}
+            height={height}
             onError={() => setHasError(true)}
             className={
               uncropped
                 ? 'block h-auto w-full object-contain'
-                : 'h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/media:scale-[1.035] group-hover:scale-[1.035]'
+                : 'h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/media:scale-[1.035]'
             }
           />
         ) : (
           <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#14532D] via-[#134627] to-[#0D321B] p-6 text-[#FBF9F5] sm:p-8">
-            <div className="flex items-center justify-between border-b border-white/15 pb-4 text-xs font-mono tracking-wider text-white/75">
+            <div className="flex items-center justify-between border-b border-white/15 pb-4 font-mono text-xs tracking-wider text-white/75">
               <span>{plateNumber}</span>
               <span>EST. 2013 · INC. 2025</span>
             </div>

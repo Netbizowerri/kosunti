@@ -1,3 +1,9 @@
+import heroCommunityOutreach from '../assets/images/hero_community_outreach_1796536269492.jpg';
+import programmeEducationLagos from '../assets/images/programme_education_lagos_1796536276794.jpg';
+import programmeHealthcareClinic from '../assets/images/programme_healthcare_clinic_1796536269937.jpg';
+import programmeWomenEmpowerment from '../assets/images/programme_women_empowerment_1796536271838.jpg';
+import programmeCommunityWater from '../assets/images/programme_community_water_1796536271846.jpg';
+
 export interface ProgrammeIntervention {
   title: string;
   intro?: string;
@@ -55,6 +61,33 @@ export const FOUNDATION_CONTACT = {
   phone: '+234 803 529 1761',
   phoneHref: 'tel:+2348035291761',
   websiteStatus: 'koif.com.ng',
+  // Handles are placeholders pending confirmation of the live accounts.
+  social: [
+    {
+      id: 'facebook',
+      label: 'Facebook',
+      handle: '@Koseunti Impact Foundation',
+      href: 'https://www.facebook.com/KoseuntiImpactFoundation',
+    },
+    {
+      id: 'x',
+      label: 'X',
+      handle: '@Koseunti Impact Foundation',
+      href: 'https://x.com/KoseuntiImpactFoundation',
+    },
+    {
+      id: 'instagram',
+      label: 'Instagram',
+      handle: '@Koseunti Impact Foundation',
+      href: 'https://www.instagram.com/koseuntiimpactfoundation',
+    },
+    {
+      id: 'youtube',
+      label: 'YouTube',
+      handle: '@Koseunti Impact Foundation',
+      href: 'https://www.youtube.com/@KoseuntiImpactFoundation',
+    },
+  ],
   lagosOffice: {
     label: 'Lagos Office',
     addressLine1: '79 Sanni Balogun Street,',
@@ -76,13 +109,14 @@ export const FOUNDATION_IMAGES = {
   logo: 'https://res.cloudinary.com/titznrnk/image/upload/v1796633993/Koseunti.png',
   donateHero:
     'https://res.cloudinary.com/titznrnk/image/upload/v1796634104/WhatsApp_Image_2026-12-07_at_9.51.07_AM_1.jpg',
-  heroOutreach: '/src/assets/images/hero_community_outreach_1796536269492.jpg',
+  heroOutreach: heroCommunityOutreach,
   founderPortrait:
     'https://res.cloudinary.com/titznrnk/image/upload/v1796636282/WhatsApp_Image_2026-12-07_at_8.47.17_AM.jpg',
-  education: '/src/assets/images/programme_education_lagos_1796536276794.jpg',
-  healthcare: '/src/assets/images/programme_healthcare_clinic_1796536269937.jpg',
-  womenEmpowerment: '/src/assets/images/programme_women_empowerment_1796536271838.jpg',
-  communityWater: '/src/assets/images/programme_community_water_1796536271846.jpg',
+  education: programmeEducationLagos,
+  healthcare: programmeHealthcareClinic,
+  womenEmpowerment: programmeWomenEmpowerment,
+  communityWater: programmeCommunityWater,
+
 } as const;
 
 export const VISION_STATEMENT =

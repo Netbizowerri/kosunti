@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Distinct stacks — the previous build aliased serif/sans/mono to Poppins,
+     making every font-serif/font-mono utility a no-op. */
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-sans: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --color-paper: #FBF9F5;
   --color-paper-warm: #F3EFE8;
@@ -36,15 +38,9 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     scroll-behavior: auto;
-  }
-
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
+    /* Normalise the fallback's x-height against Poppins so the swap does not
+       shift layout (CLS). Ignored gracefully where unsupported. */
+    font-size-adjust: from-font;
   }
 
   img,
@@ -127,16 +123,18 @@
    Emil Kowalski Craft: Tactile Micro-Interactions & GPU-Composited Hovers
    ============================================================================ */
 
+/* `will-change` is applied only on hover/pointer-enter rather than permanently:
+   an always-on hint promotes every card and button to its own compositor layer. */
 .interactive-card {
   transition:
     transform 240ms var(--ease-out-quint),
     border-color 200ms var(--ease-out-quint),
     box-shadow 260ms var(--ease-out-quint),
     background-color 200ms var(--ease-out-quint);
-  will-change: transform;
 }
 
 .interactive-card:hover {
+  will-change: transform;
   transform: translateY(-3px);
   border-color: rgba(20, 83, 45, 0.36);
   box-shadow:
@@ -162,10 +160,10 @@
     border-color 180ms var(--ease-out-quint),
     box-shadow 200ms var(--ease-out-quint),
     color 180ms var(--ease-out-quint);
-  will-change: transform;
 }
 
 .interactive-btn:hover {
+  will-change: transform;
   transform: translateY(-1px);
   box-shadow: 0 6px 16px -8px rgba(20, 83, 45, 0.35);
 }
@@ -215,20 +213,191 @@
   transform-origin: left center;
 }
 
+/* Reduced motion is handled per rule rather than by a global
+   `animation-duration: 0.01ms !important` reset, which can make some animations
+   more jarring and also strips non-motion colour/background transitions.
+   Spatial movement is removed; colour feedback is kept. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+
   .interactive-card:hover,
   .interactive-btn:hover,
   .interactive-btn:active,
   .interactive-btn-ghost:hover,
   .interactive-btn-ghost:active {
-    transform: none !important;
+    transform: none;
+    will-change: auto;
   }
+
+  /* The underline draw is spatial; keep the link's own colour change. */
+  .interactive-link::after {
+    transition: none;
+  }
+}
+
+/* ============================================================================
+   Scroll-driven reading progress (native, compositor-thread)
+   Progressive enhancement: browsers without support simply show no bar.
+   ============================================================================ */
+
+@keyframes grow-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll())) {
+    .scroll-progress-bar {
+      transform-origin: 0 50%;
+      animation: grow-progress auto linear;
+      /* Declared after the shorthand so it is not reset by it. */
+      animation-timeline: scroll();
+    }
+  }
+}
+
+/* Fallback for browsers without scroll-driven animations. Decorative only, so
+   this is a lightweight listener rather than a polyfill. */
+.scroll-progress-bar[data-js-fallback="true"] {
+  transform-origin: 0 50%;
+}
+
+/* ============================================================================
+   Navigation dropdowns (native Popover API)
+   Positioned with CSS Anchor Positioning against the implicit anchor set by
+   showPopover({ source }). Menu behaviour never depends on it: without support
+   the browser keeps the base placement.
+   ============================================================================ */
+
+.site-dropdown {
+  position: absolute;
+  inset: auto;
+}
+
+@supports (anchor-name: --x) {
+  .site-dropdown {
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline;
+    height: auto;
+  }
+}
+
+/* Keep a closed popover out of layout so it cannot widen the measured header row. */
+.site-dropdown:not(:is(:popover-open, .\:popover-open)) {
+  display: none;
+}
+
+.site-dropdown:is(:popover-open, .\:popover-open) {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Closing: in effect once :popover-open is removed. */
+  .site-dropdown {
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition:
+      opacity,
+      translate,
+      display,
+      overlay;
+    transition-duration: 0.15s;
+    /* Separate declaration so the shorthand does not reset or invalidate it. */
+    transition-behavior: allow-discrete;
+  }
+
+  .site-dropdown:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: 0.1s;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+}
+
+/* ============================================================================
+   Cookie consent panel (non-modal popover)
+   Hidden until script calls showPopover(); the polyfill class is combined with
+   :popover-open via :is() so browsers lacking it do not discard the rule.
+   ============================================================================ */
+
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cookie-banner {
+    opacity: 0;
+    translate: 0 1rem;
+    transition:
+      opacity,
+      translate,
+      display,
+      overlay;
+    transition-duration: 0.24s;
+    transition-behavior: allow-discrete;
+  }
+
+  .cookie-banner:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+}
+
+/* ============================================================================
+   Form validation — :user-invalid shows errors only after interaction
+   ============================================================================ */
+
+.field-error {
+  display: none;
+  color: #9a3412;
+  font-size: 0.75rem;
+  margin-top: 0.375rem;
+}
+
+:is(input, select, textarea):user-invalid {
+  border-color: #9a3412;
+  background-color: #fef2f2;
+}
+
+:is(input, select, textarea)[aria-invalid="true"] ~ .field-error {
+  display: block;
+}
+
+/* Hides content visually but keeps it in the accessibility tree. */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Native form controls should inherit typography and stay >= 16px so iOS does
+   not zoom on focus. */
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: max(1rem, 1em);
 }

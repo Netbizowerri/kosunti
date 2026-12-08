@@ -42,7 +42,11 @@ export default function HomePage() {
                   {FOUNDATION_CONTACT.motto}
                 </p>
 
-                <h1 className="mt-2 break-words font-serif text-[2rem] font-semibold leading-[1.12] tracking-tight text-[#171917] sm:text-5xl lg:text-[3.2rem] lg:leading-[1.08]">
+                <h1
+                  id="home-heading"
+                  tabIndex={-1}
+                  className="mt-2 break-words font-serif text-[2rem] font-semibold leading-[1.12] tracking-tight text-[#171917] outline-none sm:text-5xl lg:text-[3.2rem] lg:leading-[1.08]"
+                >
                   Creating{' '}
                   <span className="text-[#14532D]">Sustainable</span>{' '}
                   Communities.

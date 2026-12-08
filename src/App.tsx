@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
@@ -20,10 +20,17 @@ import CookiePolicyPage from './pages/CookiePolicyPage';
 import DonationPolicyPage from './pages/DonationPolicyPage';
 import SafeguardingPolicyPage from './pages/SafeguardingPolicyPage';
 import LegalGovernancePage from './pages/LegalGovernancePage';
+import NotFoundPage from './pages/NotFoundPage';
 
+/**
+ * Route table and shared chrome.
+ *
+ * The router is deliberately not created here: `main.tsx` mounts a
+ * `BrowserRouter` for the browser, while `entry-server.tsx` mounts a
+ * `StaticRouter` so the same tree can be rendered to static HTML at build time.
+ */
 export default function App() {
   return (
-    <BrowserRouter>
       <Layout>
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -67,9 +74,8 @@ export default function App() {
           />
           <Route path="/legal-governance" element={<LegalGovernancePage />} />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Layout>
-    </BrowserRouter>
   );
 }

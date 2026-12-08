@@ -1,8 +1,13 @@
 node_modules/
 build/
 dist/
+.ssr-build/
 coverage/
 .DS_Store
 *.log
 .env*
-!.env.example
+
+# Agent tooling and installed skills — local dev artifacts, not project source.
+.claude/
+.agents/
+skills-lock.json

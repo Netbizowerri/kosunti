@@ -1,7 +1,8 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
+import { focusFirstInvalid } from '../utils/formValidation';
 import {
   FLUTTERWAVE_DONATION_URL,
   FOUNDATION_CONTACT,
@@ -40,24 +41,23 @@ export default function ContactPage() {
     subject: 'General inquiries',
     message: '',
   });
-  const [errorMsg, setErrorMsg] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  function handleSubmit(event: FormEvent) {
+  // Native constraint validation is the source of truth. Removing `novalidate`
+  // lets the browser mark each failing field; we then route focus to the first
+  // one so its error is announced.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!form.fullName.trim() || !form.email.trim()) {
-      setErrorMsg('Please enter your Full Name and Email Address.');
+
+    const formEl = formRef.current;
+    if (!formEl) return;
+
+    if (!formEl.checkValidity()) {
+      focusFirstInvalid(formEl);
       return;
     }
-    if (!form.phone.trim() || !form.country.trim()) {
-      setErrorMsg('Please provide your Phone Number and Country.');
-      return;
-    }
-    if (!form.message.trim() || form.message.trim().length < 10) {
-      setErrorMsg('Please enter a Message of at least 10 characters.');
-      return;
-    }
-    setErrorMsg('');
+
     setSubmitted(true);
   }
 
@@ -236,7 +236,7 @@ export default function ContactPage() {
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                  <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
                     <div>
                       <h2 className="font-serif text-2xl font-semibold text-[#171917]">
                         Send Us a Message
@@ -248,6 +248,12 @@ export default function ContactPage() {
                         healthcare, youth and women empowerment, prison care,
                         and community development.
                       </p>
+                      <p className="mt-1.5 text-xs text-[#6D716C]">
+                        Fields marked{' '}
+                        <span aria-hidden="true">*</span>
+                        <span className="visually-hidden">asterisk</span> are
+                        required.
+                      </p>
                     </div>
 
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -256,19 +262,31 @@ export default function ContactPage() {
                           htmlFor="contact-name"
                           className="block text-xs font-semibold text-[#171917]"
                         >
-                          Full Name *
+                          Full Name <span aria-hidden="true">*</span>
                         </label>
                         <input
                           id="contact-name"
+                          name="fullName"
                           type="text"
+                          autoComplete="name"
                           required
+                          maxLength={100}
+                          data-error="contact-name-error"
+                          aria-invalid="false"
                           value={form.fullName}
                           onChange={(e) =>
                             setForm({ ...form, fullName: e.target.value })
                           }
                           placeholder="Your full name"
-                          className="mt-1.5 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
+                          className="mt-1.5 min-h-[48px] w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                         />
+                        <p id="contact-name-error" className="field-error">
+                          <AlertCircle
+                            className="mr-1 inline h-3.5 w-3.5 align-text-bottom"
+                            aria-hidden="true"
+                          />
+                          Please enter your full name.
+                        </p>
                       </div>
 
                       <div>
@@ -276,19 +294,33 @@ export default function ContactPage() {
                           htmlFor="contact-email"
                           className="block text-xs font-semibold text-[#171917]"
                         >
-                          Email Address *
+                          Email Address <span aria-hidden="true">*</span>
                         </label>
                         <input
                           id="contact-email"
+                          name="email"
                           type="email"
+                          autoComplete="email"
                           required
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          data-error="contact-email-error"
+                          aria-invalid="false"
                           value={form.email}
                           onChange={(e) =>
                             setForm({ ...form, email: e.target.value })
                           }
                           placeholder="you@example.com"
-                          className="mt-1.5 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
+                          className="mt-1.5 min-h-[48px] w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                         />
+                        <p id="contact-email-error" className="field-error">
+                          <AlertCircle
+                            className="mr-1 inline h-3.5 w-3.5 align-text-bottom"
+                            aria-hidden="true"
+                          />
+                          Please enter a valid email address.
+                        </p>
                       </div>
                     </div>
 
@@ -298,19 +330,30 @@ export default function ContactPage() {
                           htmlFor="contact-phone"
                           className="block text-xs font-semibold text-[#171917]"
                         >
-                          Phone Number *
+                          Phone Number <span aria-hidden="true">*</span>
                         </label>
                         <input
                           id="contact-phone"
+                          name="phone"
                           type="tel"
+                          autoComplete="tel"
                           required
+                          data-error="contact-phone-error"
+                          aria-invalid="false"
                           value={form.phone}
                           onChange={(e) =>
                             setForm({ ...form, phone: e.target.value })
                           }
                           placeholder="+234 ..."
-                          className="mt-1.5 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
+                          className="mt-1.5 min-h-[48px] w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                         />
+                        <p id="contact-phone-error" className="field-error">
+                          <AlertCircle
+                            className="mr-1 inline h-3.5 w-3.5 align-text-bottom"
+                            aria-hidden="true"
+                          />
+                          Please provide your phone number.
+                        </p>
                       </div>
 
                       <div>
@@ -322,13 +365,15 @@ export default function ContactPage() {
                         </label>
                         <input
                           id="contact-org"
+                          name="organisation"
                           type="text"
+                          autoComplete="organization"
                           value={form.organisation}
                           onChange={(e) =>
                             setForm({ ...form, organisation: e.target.value })
                           }
                           placeholder="Company, NGO, or community group"
-                          className="mt-1.5 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
+                          className="mt-1.5 min-h-[48px] w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                         />
                       </div>
                     </div>
@@ -339,19 +384,30 @@ export default function ContactPage() {
                           htmlFor="contact-country"
                           className="block text-xs font-semibold text-[#171917]"
                         >
-                          Country *
+                          Country <span aria-hidden="true">*</span>
                         </label>
                         <input
                           id="contact-country"
+                          name="country"
                           type="text"
+                          autoComplete="country-name"
                           required
+                          data-error="contact-country-error"
+                          aria-invalid="false"
                           value={form.country}
                           onChange={(e) =>
                             setForm({ ...form, country: e.target.value })
                           }
                           placeholder="Nigeria"
-                          className="mt-1.5 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
+                          className="mt-1.5 min-h-[48px] w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                         />
+                        <p id="contact-country-error" className="field-error">
+                          <AlertCircle
+                            className="mr-1 inline h-3.5 w-3.5 align-text-bottom"
+                            aria-hidden="true"
+                          />
+                          Please provide your country.
+                        </p>
                       </div>
 
                       <div>
@@ -359,15 +415,19 @@ export default function ContactPage() {
                           htmlFor="contact-subject"
                           className="block text-xs font-semibold text-[#171917]"
                         >
-                          Subject of Inquiry *
+                          Subject of Inquiry <span aria-hidden="true">*</span>
                         </label>
                         <select
                           id="contact-subject"
+                          name="subject"
+                          required
+                          data-error="contact-subject-error"
+                          aria-invalid="false"
                           value={form.subject}
                           onChange={(e) =>
                             setForm({ ...form, subject: e.target.value })
                           }
-                          className="mt-1.5 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
+                          className="mt-1.5 min-h-[48px] w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                         >
                           {INQUIRY_SUBJECTS.map((topic) => (
                             <option key={topic} value={topic}>
@@ -375,6 +435,13 @@ export default function ContactPage() {
                             </option>
                           ))}
                         </select>
+                        <p id="contact-subject-error" className="field-error">
+                          <AlertCircle
+                            className="mr-1 inline h-3.5 w-3.5 align-text-bottom"
+                            aria-hidden="true"
+                          />
+                          Please choose a subject.
+                        </p>
                       </div>
                     </div>
 
@@ -383,12 +450,16 @@ export default function ContactPage() {
                         htmlFor="contact-message"
                         className="block text-xs font-semibold text-[#171917]"
                       >
-                        Message *
+                        Message <span aria-hidden="true">*</span>
                       </label>
                       <textarea
                         id="contact-message"
+                        name="message"
                         rows={5}
                         required
+                        minLength={10}
+                        data-error="contact-message-error"
+                        aria-invalid="false"
                         value={form.message}
                         onChange={(e) =>
                           setForm({ ...form, message: e.target.value })
@@ -396,16 +467,14 @@ export default function ContactPage() {
                         placeholder="Write your inquiry, partnership request, or volunteer interest..."
                         className="mt-1.5 w-full rounded-sm border border-[#E2DDD3] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#171917]"
                       />
-                    </div>
-
-                    {errorMsg && (
-                      <p
-                        role="alert"
-                        className="rounded-sm border border-[#9A3412]/30 bg-[#FEF2F2] px-4 py-2.5 text-xs font-medium text-[#9A3412]"
-                      >
-                        {errorMsg}
+                      <p id="contact-message-error" className="field-error">
+                        <AlertCircle
+                          className="mr-1 inline h-3.5 w-3.5 align-text-bottom"
+                          aria-hidden="true"
+                        />
+                        Please enter a message of at least 10 characters.
                       </p>
-                    )}
+                    </div>
 
                     <button
                       type="submit"

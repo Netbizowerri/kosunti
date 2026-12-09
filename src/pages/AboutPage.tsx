@@ -222,6 +222,86 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Member of the Board of Trustees: Mr. Adebowale Matthew Oshodi */}
+      <section className="bg-pattern-paper-dots border-b border-[#E2DDD3]">
+        <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-8 sm:py-16 lg:py-24">
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="min-w-0 lg:col-span-5 lg:order-2">
+              <MediaFrame
+                src="https://res.cloudinary.com/titznrnk/image/upload/v1796792207/WhatsApp_Image_2026-12-08_at_11.56.04_PM.jpg"
+                alt="Mr. Adebowale Matthew Oshodi, Member of the Board of Trustees, Koseunti Impact Foundation"
+                caption="Mr. Adebowale Matthew Oshodi — Member, Board of Trustees, Koseunti Impact Foundation."
+                uncropped
+              />
+            </div>
+
+            <div className="min-w-0 lg:col-span-7 lg:order-1">
+              <p className="text-xs font-medium tracking-wider text-[#14532D]">
+                Board of Trustees
+              </p>
+              <h2 className="mt-2 font-serif text-3xl font-semibold text-[#171917] sm:text-4xl">
+                Mr. Adebowale Matthew Oshodi
+              </h2>
+              <p className="mt-1.5 text-sm font-medium text-[#6D716C]">
+                Member, Board of Trustees &middot; Koseunti Impact Foundation
+              </p>
+
+              <div className="mt-6 max-w-2xl space-y-5 text-base leading-[1.8] text-[#4A4E4A]">
+                <p>
+                  Mr. Adebowale Matthew Oshodi is a seasoned corporate
+                  professional and business leader serving as a Senior Sales
+                  Manager in a reputable organisation. He brings valuable
+                  professional experience, leadership insight, strategic
+                  thinking and organisational expertise to the governance of
+                  Koseunti Impact Foundation.
+                </p>
+                <p>
+                  As a member of the Board of Trustees, Mr. Oshodi plays an
+                  important role in supporting the Foundation&rsquo;s vision,
+                  providing guidance on organisational development, promoting
+                  accountability and contributing to the strategic direction
+                  of its humanitarian programmes.
+                </p>
+                <p>
+                  He believes in the importance of responsible leadership,
+                  sustainable development and collective efforts towards
+                  improving the lives of vulnerable individuals and underserved
+                  communities.
+                </p>
+                <p>
+                  His involvement in Koseunti Impact Foundation reflects his
+                  commitment to supporting initiatives that promote human
+                  dignity, social welfare, education, empowerment and community
+                  development.
+                </p>
+                <p>
+                  Through his professional experience and service on the Board
+                  of Trustees, Mr. Oshodi contributes to the Foundation&rsquo;s
+                  commitment to integrity, transparency, accountability and
+                  lasting social impact.
+                </p>
+              </div>
+
+              <blockquote className="mt-8 border-l-2 border-[#14532D] bg-[#FFFFFF] p-5 sm:p-6">
+                <p className="text-xs font-medium tracking-wider text-[#14532D]">
+                  His guiding principle
+                </p>
+                <p className="mt-2 font-serif text-lg italic leading-relaxed text-[#171917] sm:text-xl">
+                  &ldquo;Meaningful development comes through responsible
+                  leadership, purposeful service and a commitment to making a
+                  positive difference in the lives of others.&rdquo;
+                </p>
+              </blockquote>
+
+              <p className="mt-6 font-serif italic text-sm text-[#14532D]">
+                Koseunti Impact Foundation &mdash; Giving Hope &bull; Creating
+                Impact &bull; Transforming Lives
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Areas of Operation & Beneficiaries */}
       <section className="bg-pattern-contour border-b border-[#E2DDD3]">
         <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-8 sm:py-16 lg:py-20">
